@@ -18,6 +18,9 @@
 # 
 # ------------------------------------------------------------------------------
 
+# Set the keyboard layout to US
+loadkeys us
+
 # Set the timezone to America/New_York
 timedatectl set-timezone America/New_York
 
@@ -31,6 +34,10 @@ parted -s /dev/nvme0n1 -- mkpart root ext4 1GB -8GB
 parted -s /dev/nvme0n1 -- mkpart swap linux-swap -8GB 100%
 parted -s /dev/nvme0n1 -- mkpart ESP fat32 1MB 1GB
 parted -s /dev/nvme0n1 -- set 3 esp on
+
+# Ensure partition nodes exist before mkfs/mount
+partprobe /dev/nvme0n1
+sleep 1
 
 # Format the partitions
 # -F = force mode
@@ -49,9 +56,9 @@ pacstrap -K /mnt base linux linux-firmware intel-ucode iwd sudo nano
 # Generate the fstab
 genfstab -U /mnt >> /mnt/etc/fstab
 
-# Chroot into the new system
-arch-chroot /mnt
-
+# Run post-install steps inside the new system (chroot)
+ROOT_UUID=$(blkid -s UUID -o value /dev/nvme0n1p1)
+arch-chroot /mnt /bin/bash -e << CHROOT_EOF
 # Set temporary root password
 echo "root:password" | chpasswd
 
@@ -70,16 +77,15 @@ cat > /boot/loader/entries/arch.conf << EOF
 title   Arch Linux
 linux   /vmlinuz-linux
 initrd  /initramfs-linux.img
-options root=UUID=$(blkid -s UUID -o value /dev/nvme0n1p1) rw
+options root=UUID=$ROOT_UUID rw
 EOF
 
 cat > /boot/loader/entries/arch-fallback.conf << EOF
 title   Arch Linux (fallback initramfs)
 linux   /vmlinuz-linux
 initrd  /initramfs-linux-fallback.img
-options root=UUID=$(blkid -s UUID -o value /dev/nvme0n1p1) rw
+options root=UUID=$ROOT_UUID rw
 EOF
+CHROOT_EOF
 
-# Exit and reboot
-exit
 reboot
