@@ -3,6 +3,19 @@
 # $1 = wifi device
 # $2 = wifi password
 
+# ------------------------------------------------------------------------------
+# This script can be retrieved after booting into the live environment by
+# running:
+# 
+# curl -L https://raw.githubusercontent.com/0xCryptoMag/arch/main/install.sh
+# chmod +x install.sh
+# 
+# Then you can run it with:
+# 
+# ./install.sh <wifi_ssid> <wifi_password>
+# 
+# ------------------------------------------------------------------------------
+
 # Connect to the internet
 if [[ -z "$1" || -z "$2" ]]; then
 	echo "Usage: $0 <wifi_ssid> <wifi_password>" >&2
