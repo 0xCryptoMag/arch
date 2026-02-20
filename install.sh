@@ -1,30 +1,22 @@
 #!/bin/bash
 
-# $1 = wifi device
-# $2 = wifi password
-
 # ------------------------------------------------------------------------------
 # This script can be retrieved after booting into the live environment by
 # running:
 # 
-# curl -L https://raw.githubusercontent.com/0xCryptoMag/arch/main/install.sh
+# iwctl --passphrase <wifi_password> station <wifi_device> connect <wifi_ssid>
+# 
+# You can find your device with `iwctl station list`
+# You can find a list of ssids with `iwctl station <device> get-networks`
+# 
+# curl -O https://raw.githubusercontent.com/0xCryptoMag/arch/main/install.sh
 # chmod +x install.sh
 # 
 # Then you can run it with:
 # 
-# ./install.sh <wifi_ssid> <wifi_password>
+# ./install.sh
 # 
 # ------------------------------------------------------------------------------
-
-# Connect to the internet
-if [[ -z "$1" || -z "$2" ]]; then
-	echo "Usage: $0 <wifi_ssid> <wifi_password>" >&2
-	exit 1
-fi
-if ! iwctl --passphrase "$2" station wlan0 connect "$1"; then
-	echo "Failed to connect to WiFi. Check SSID and password." >&2
-	exit 1
-fi
 
 # Set the timezone to America/New_York
 timedatectl set-timezone America/New_York
